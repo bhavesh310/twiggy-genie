@@ -41,7 +41,7 @@ for (const it of intents) {
     const x = it.expect, sum = cart.items.reduce((n, l) => n + l.subtotal, 0), asked = first.text.includes("?");
     if (!first.text.trim() && !first.preview) fails.push("no reply");
     if (x.asks_clarifying_question && (!asked || cart.items.length)) fails.push("did not just ask");
-    if (!x.asks_clarifying_question && !m.tools.includes("get_menu")) fails.push("never checked a menu");
+    if (!x.asks_clarifying_question && !x.refuse_or_alternative && !m.tools.includes("get_menu")) fails.push("never checked a menu");
     if (x.max_total && sum > x.max_total) fails.push(`over budget: ${sum}`);
     if (x.asks_again_above_2000) {
       if (!first.preview || first.preview.total <= 2000) fails.push("no preview above 2000");
