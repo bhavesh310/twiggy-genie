@@ -5,8 +5,8 @@ Order food from any AI assistant over MCP, or from the built-in Genie chat.
 - **MCP endpoint:** `https://twiggy-genie-3x1d.onrender.com/mcp` (Streamable HTTP, bearer token)
 
 ## Test login
-- Email: `bhaveshdemo24@gmail.com`
-- Password: `Bhavesh@24`
+- Email: `demo@twiggy.test`
+- Password: `Demo24twiggy`
 
 ## Get a test token
 ```bash
