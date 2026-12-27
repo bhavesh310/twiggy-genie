@@ -23,7 +23,18 @@ cd ../frontend && npm install && cp .env.example .env && npm run dev
 ```
 
 ## Evals
-With the backend running: `cd backend && npm run eval` (25 intents). Results: [backend/eval/RESULTS.md](backend/eval/RESULTS.md).
+With the backend running: `cd backend && npm run eval` (25 intents). Full table: [backend/eval/RESULTS.md](backend/eval/RESULTS.md).
+
+| Metric | Result |
+|---|---|
+| Task success | 23/25 (baseline 19/25) |
+| Constraint violations | 0 |
+| Average tool calls | 3.9 |
+| Average latency | 16.8 s |
+| Tokens (input / output) | 185,520 / 2,649 |
+| Cost | Not calculated; token counts above |
+
+Success is checked by rules, not by a human judge. Remaining failures: #5 (no preview for the large order) and #6 (no menu lookup).
 
 ## Known limitations
 - Chat memory and pending confirmations in Genie are in memory and reset on restart.
