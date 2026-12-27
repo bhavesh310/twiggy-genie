@@ -69,12 +69,15 @@ export async function chat(userId: string, token: string, message: string, emit:
     for (let step = 0; step < 8; step++) {
       const parts: Part[] = [];
       const stream = await llm.stream({ model: process.env.GEMINI_MODEL ?? "gemini-3.8-flash", contents: s.history, config: { systemInstruction: SYSTEM, tools: [{ functionDeclarations }] } });
+      let usage: any;
       for await (const chunk of stream) {
+        usage = chunk.usageMetadata ?? usage;
         for (const p of chunk.candidates?.[0]?.content?.parts ?? []) {
           parts.push(p); // kept unchanged: Gemini needs its thought signatures back
           if (p.text && !p.thought) emit({ type: "text", text: p.text });
         }
       }
+      if (usage) emit({ type: "usage", input: usage.promptTokenCount ?? 0, output: (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0) });
       if (parts.length) s.history.push({ role: "model", parts });
       const calls = parts.flatMap(p => p.functionCall ? [p.functionCall] : []);
       if (!calls.length) return;

@@ -37,7 +37,7 @@ app.post("/api/auth/login", limit(20), async (req, res) => { const b = z.object(
 app.post("/api/auth/logout", (_q, res) => { res.clearCookie("token", cookie); ok(res, null); });
 // Contract: response body is exactly { token }.
 app.post("/api/eval/token", limit(1000), async (req, res) => {
-  const { profile } = z.object({ profile: z.object({ diet, allergens: z.array(z.string().max(50)).max(30), city: z.string().min(1).max(80), budget: z.number().nonnegative() }) }).parse(req.body);
+  const { profile } = z.object({ profile: z.object({ diet, allergens: z.array(z.string().max(50)).max(30), city: z.string().min(1).max(80), budget: z.number().nonnegative().default(500) }) }).parse(req.body);
   res.json({ token: await core.evalToken(profile) });
 });
 const me = async (userId: string) => {

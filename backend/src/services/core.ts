@@ -30,7 +30,7 @@ export async function cleanAllergens(list: string[]) {
 }
 export async function evalToken(p: { diet: string; allergens: string[]; city: string; budget: number }) {
   const u = await User.create({ name: "Eval user", email: `eval-${randomUUID()}@eval.invalid`, passwordHash: await bcrypt.hash(randomUUID(), 10),
-    diet: p.diet, allergens: await cleanAllergens(p.allergens), city: p.city, defaultBudget: p.budget });
+    diet: p.diet, allergens: await cleanAllergens(p.allergens), city: p.city, address: `Test address, ${p.city}`, defaultBudget: p.budget });
   return sign(u.id);
 }
 export function unsafeReason(user: any, d: any): string | null {

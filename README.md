@@ -1,29 +1,36 @@
 # Twiggy Genie
-Needs Node 22+ and MongoDB Atlas (or any replica set; order placement uses transactions).
+Order food from any AI assistant over MCP, or from the built-in Genie chat.
 
-1. `cd backend && npm install`, copy `.env.example` to `.env`, fill MONGODB_URI and JWT_SECRET (32+ chars).
-2. `npm run import -- /path/restaurants.csv /path/dishes.csv`
-3. `npm run dev` (health: GET /api/health)
-4. `cd ../mcp-server && npm install`, copy the same `.env` there, `npm start` (POST http://localhost:5002/mcp, Bearer token)
-5. `cd ../frontend && npm install && npm run dev`
+- **Live:** https://twiggy-genie-3x1d.onrender.com (free tier: first visit after idle takes about a minute)
+- **MCP endpoint:** `https://twiggy-genie-3x1d.onrender.com/mcp` (Streamable HTTP, bearer token)
 
-Tests: `TEST_MONGODB_URI=<throwaway replica-set database> npm test` in backend. THE DATABASE IS DROPPED.
+## Get a test token
+```bash
+curl -X POST https://twiggy-genie-3x1d.onrender.com/api/eval/token -H "Content-Type: application/json" \
+  -d '{"profile":{"diet":"veg","allergens":["peanut"],"city":"Pune","budget":500}}'
+```
+Each call creates a fresh user (with a placeholder address) and returns `{"token":"..."}`.
+Test with `npx @modelcontextprotocol/inspector`: choose Streamable HTTP, enter the MCP URL, add the token as bearer.
 
-## API
-All responses are `{success,message,data}` / `{success:false,message,code}`, except `POST /api/eval/token`, which returns `{token}`.
-- Auth: POST /api/auth/signup, login, logout; GET me
-- POST /api/eval/token `{profile:{diet,allergens,city,budget}}`
-- Profile: GET, PUT /api/profile; GET /api/profile/allergens
-- GET /api/restaurants (city, cuisine, minRating, maxPrice = average price for two, maxETA, vegetarian, search, sort); /:id; /:id/menu (veg_type, jain_friendly, maxPrice, maxSpiceLevel, allergens = extra ones to exclude)
-- Cart: GET, DELETE /api/cart; POST /api/cart/items; PATCH, DELETE /api/cart/items/:dishId
-- Orders: POST /api/orders/preview; POST /api/orders (alias /place, /confirm) `{confirmationId,confirmed:true,additionalApproval}`; GET /api/orders, /:id, /:id/track; POST /:id/cancel
+Tools: search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order.
 
-## Schema and rules
-Collections: users, restaurants, dishes, carts (one per user, one restaurant), orders, confirmations (5 min, single use).
-Services in `backend/src/services` hold all rules; REST and MCP both call them.
-Blank allergens = unknown, blocked for users with allergies. Use `none` for no allergens. Unknown open status = closed.
-Cancel allowed in PLACED and ACCEPTED.
+## Run locally (Node 22+, MongoDB Atlas)
+```bash
+cd backend && npm install && cp .env.example .env   # MONGODB_URI, JWT_SECRET (32+ chars), GEMINI_API_KEY
+npm run import -- dataset/restaurants.json dataset/dishes.json
+npm run dev
+cd ../frontend && npm install && cp .env.example .env && npm run dev
+```
 
-## Limits
-Logout clears the cookie but does not revoke the JWT. MCP `userConfirmed` relies on the AI client asking the user.
-Not included: Gemini agent service (/chat), forgot-password email.
+## Evals
+With the backend running: `cd backend && npm run eval` (25 intents). Results: [backend/eval/RESULTS.md](backend/eval/RESULTS.md).
+
+## Known limitations
+- Chat memory and pending confirmations in Genie are in memory and reset on restart.
+- Delivery time uses the city's restaurant centre because addresses are not geocoded.
+- Genie sends the model the top 8 search results, so it can miss matches.
+- Genie enforces the saved profile; an allergy typed only in chat is not enforced in code.
+- `open_hours` is not enforced; `is_open` is.
+- No password reset.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md).
